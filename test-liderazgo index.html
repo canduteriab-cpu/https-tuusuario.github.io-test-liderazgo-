@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test: Las 9 Habilidades del Liderazgo | Escuela de Felicidad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-blue: #004a99; /* Azul Escuela de Felicidad */
+            --brand-yellow: #fdb813; /* Amarillo de la cabecera */
+            --brand-maroon: #c00d31; /* Rojo de los iconos de aliados */
+            --bg-warm: #fdfcf9;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-warm);
+            color: #1a202c;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header-strip {
+            background-color: var(--brand-yellow);
+            height: 60px;
+            width: 100%;
+        }
+
+        .wellness-card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0, 74, 153, 0.05);
+            border: 1px solid rgba(0, 74, 153, 0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--brand-blue);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #003366;
+            transform: translateY(-1px);
+        }
+
+        /* Estilos de escala 1-5 */
+        .scale-option { display: none; }
+        .scale-label {
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 2px solid #e2e8f0;
+            transition: all 0.2s ease;
+            font-weight: 700;
+        }
+
+        .scale-option:checked + .scale-label {
+            background-color: var(--brand-blue);
+            border-color: var(--brand-blue);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Barra de progreso */
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--brand-yellow);
+            transition: width 0.4s ease;
+        }
+
+        /* Animaciones */
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media print {
+            .no-print { display: none; }
+            .wellness-card { box-shadow: none; border: 1px solid #eee; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <div class="header-strip no-print"></div>
+    
+    <header class="bg-white py-6 px-4 shadow-sm mb-8 text-center">
+        <div class="max-w-4xl mx-auto flex flex-col items-center">
+            <!-- Referencia al logo de image_2caa93.png -->
+            <img src="https://conecta-talent.com/wp-content/uploads/2021/04/Logo-Escuela-de-Felicidad.png" 
+                 onerror="this.src='https://placehold.co/300x100/ffffff/004a99?text=ESCUELA+DE+FELICIDAD'"
+                 alt="Escuela de Felicidad Logo" 
+                 class="h-20 mb-4 object-contain">
+            <h1 class="text-xl font-bold text-[#004a99] tracking-wide uppercase">Cuestionario de Liderazgo</h1>
+        </div>
+    </header>
+
+    <main id="app-container" class="max-w-4xl mx-auto w-full px-4 flex-grow pb-12">
+        
+        <!-- VISTA 1: BIENVENIDA -->
+        <section id="view-welcome" class="wellness-card p-8 md:p-12 text-center fade-in">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">Las 9 Habilidades del Liderazgo</h2>
+            <p class="text-gray-600 mb-8 leading-relaxed max-w-2xl mx-auto">
+                Basado en el Modelo Triaxial de Valores, esta herramienta te permitirá identificar tu perfil de liderazgo actual en las dimensiones de Dominio Personal, Integridad y Gestión de Resultados.
+            </p>
+            
+            <div class="max-w-xs mx-auto mb-10">
+                <label class="block text-sm font-bold text-[#004a99] mb-2 uppercase tracking-tight">Nombre del Participante</label>
+                <input type="text" id="input-name" placeholder="Tu nombre aquí..." 
+                       class="w-full px-6 py-4 rounded-xl border-2 border-gray-100 focus:border-[#fdb813] outline-none transition-all text-center text-lg">
+            </div>
+            
+            <button onclick="app.startTest()" class="btn-primary px-12 py-4 rounded-xl font-bold text-lg shadow-lg">
+                Comenzar Evaluación
+            </button>
+        </section>
+
+        <!-- VISTA 2: CUESTIONARIO -->
+        <section id="view-test" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <p id="progress-text" class="text-xs font-bold text-gray-400 uppercase">Pregunta 1 de 45</p>
+                    <h3 id="current-category" class="text-[#c00d31] font-bold text-sm uppercase tracking-wider">Cargando...</h3>
+                </div>
+                <div class="w-32 md:w-48 h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="progress-bar-fill" style="width: 2%"></div>
+                </div>
+            </div>
+
+            <div id="question-card" class="wellness-card p-10 md:p-16 mb-8 text-center min-h-[300px] flex flex-col justify-center">
+                <!-- Inyectado por JS -->
+            </div>
+
+            <div class="flex justify-between items-center max-w-md mx-auto">
+                <button id="btn-prev" onclick="app.prevQuestion()" class="text-gray-400 hover:text-gray-700 font-bold flex items-center gap-2">
+                    Anterior
+                </button>
+                <button id="btn-next" onclick="app.nextQuestion()" class="btn-primary px-12 py-4 rounded-xl font-bold shadow-md">
+                    Siguiente
+                </button>
+            </div>
+        </section>
+
+        <!-- VISTA 3: RESULTADOS -->
+        <section id="view-results" class="hidden fade-in space-y-8">
+            <div class="wellness-card p-8 md:p-10">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold text-[#004a99]">Resultados del Perfil</h2>
+                    <p id="result-user-name" class="text-xl text-[#fdb813] font-semibold mt-2"></p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                    <div class="flex flex-col items-center">
+                        <canvas id="radarChart" width="450" height="450" class="max-w-full"></canvas>
+                    </div>
+                    <div class="space-y-6">
+                        <h4 class="font-bold text-gray-400 uppercase text-xs tracking-widest border-b pb-2">Dimensiones Triaxiales</h4>
+                        <div id="dimension-stats" class="space-y-6">
+                            <!-- Inyectado por JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="wellness-card p-8 md:p-10">
+                <h3 class="text-xl font-bold mb-6 text-[#004a99] uppercase tracking-wide">Informe de Liderazgo Consciente</h3>
+                <div id="feedback-text" class="bg-gray-50 p-8 rounded-2xl border border-gray-100 text-gray-700 leading-relaxed whitespace-pre-wrap text-lg">
+                    <!-- Generado por JS -->
+                </div>
+                
+                <div class="mt-10 flex flex-wrap gap-4 no-print">
+                    <button onclick="app.copyToClipboard()" class="flex-1 btn-primary py-4 rounded-xl font-bold flex items-center justify-center gap-2">
+                        Copiar Texto del Informe
+                    </button>
+                    <button onclick="window.print()" class="bg-gray-200 text-gray-700 px-8 py-4 rounded-xl font-bold hover:bg-gray-300 transition-colors">
+                        Imprimir PDF
+                    </button>
+                    <button onclick="location.reload()" class="bg-white border-2 border-gray-200 text-gray-400 px-8 py-4 rounded-xl font-bold hover:text-gray-600 transition-colors">
+                        Reiniciar
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-8 text-center text-gray-400 text-xs border-t mt-10">
+        <p>© 2024 Escuela de Felicidad | Conectando Talento</p>
+    </footer>
+
+    <script>
+        const app = {
+            currentIndex: 0,
+            answers: {},
+            userName: "",
+
+            config: {
+                inverseItems: [12, 15, 18, 20, 26, 27, 37, 44],
+                questions: [
+                    { id: 1, text: "Soy plenamente consciente de cuáles son mis mayores fortalezas y mis áreas de mejora." },
+                    { id: 2, text: "Mis acciones diarias son un reflejo directo de los valores personales que defiendo." },
+                    { id: 3, text: "Demuestro una preocupación auténtica por el bienestar y desarrollo de las personas con las que trabajo." },
+                    { id: 4, text: "Incluso en momentos de crisis, soy capaz de identificar oportunidades de aprendizaje y crecimiento." },
+                    { id: 5, text: "Mantengo mi nivel de esfuerzo y compromiso hasta completar totalmente mis objetivos." },
+                    { id: 6, text: "Escucho con apertura y respeto las opiniones de los demás, aunque sean radicalmente opuestas a la mía." },
+                    { id: 7, text: "Poseo herramientas para mantener la calma y el equilibrio en situaciones de alta presión." },
+                    { id: 8, text: "Defino objetivos específicos y medibles para cada proyecto en el que me involucro." },
+                    { id: 9, text: "Actúo siempre bajo los principios éticos y normas de integridad de mi entorno." },
+                    { id: 10, text: "Analizo regularmente el impacto emocional que mis palabras y acciones tienen en los demás." },
+                    { id: 11, text: "Soy capaz de contagiar entusiasmo y energía positiva a mi equipo de trabajo." },
+                    { id: 12, text: "Me resulta difícil cumplir mis promesas si el contexto se vuelve complicado.", inverse: true },
+                    { id: 13, text: "Inicio nuevos proyectos con una mentalidad optimista, esperando resultados favorables." },
+                    { id: 14, text: "Dedico tiempo activamente a ayudar a otros a potenciar su talento." },
+                    { id: 15, text: "Suelo abandonar mis metas si encuentro obstáculos demasiado persistentes.", inverse: true },
+                    { id: 16, text: "Trato a todas las personas con la misma dignidad, independientemente de su posición o cargo." },
+                    { id: 17, text: "Tengo facilidad para identificar las emociones que experimento en el momento presente." },
+                    { id: 18, text: "En ocasiones, mis comportamientos no coinciden con lo que digo públicamente.", inverse: true },
+                    { id: 19, text: "Tengo muy claros los valores fundamentales que guían cada una de mis decisiones importantes." },
+                    { id: 20, text: "Me cuesta entender o ponerme en el lugar de personas con problemas distintos a los míos.", inverse: true },
+                    { id: 21, text: "Realizo un seguimiento riguroso de los hitos y plazos establecidos en mis tareas." },
+                    { id: 22, text: "Solicito activamente feedback a otros para detectar mis puntos ciegos." },
+                    { id: 23, text: "Considero que soy un referente de integridad para las personas que me rodean." },
+                    { id: 24, text: "Comparto mi conocimiento técnico y experiencia sin guardarme información por competitividad." },
+                    { id: 25, text: "Siento un compromiso profundo con la misión y propósito de mi organización o proyecto." },
+                    { id: 26, text: "Pierdo los estribos o la paciencia cuando las cosas no salen como había planeado.", inverse: true },
+                    { id: 27, text: "A menudo interrumpo a mis colaboradores antes de que terminen de expresar su idea.", inverse: true },
+                    { id: 28, text: "Me expreso con un lenguaje orientado a la construcción de un futuro mejor." },
+                    { id: 29, text: "Tras un error o fracaso, soy capaz de reponerme y volver a intentarlo con rapidez." },
+                    { id: 30, text: "Detecto las necesidades de apoyo de mi equipo antes incluso de que me las pidan." },
+                    { id: 31, text: "Comunico mis desacuerdos de forma clara, directa y respetuosa (asertividad)." },
+                    { id: 32, text: "Prefiero ser honesto y transparente aunque la verdad resulte incómoda para el grupo." },
+                    { id: 33, text: "Persisto en mi visión a largo plazo a pesar de las críticas o dudas externas." },
+                    { id: 34, text: "Ante un problema, mi mente se enfoca automáticamente en buscar soluciones prácticas." },
+                    { id: 35, text: "Valoro y reconozco públicamente los logros de mis compañeros o colaboradores." },
+                    { id: 36, text: "Organizo mi agenda priorizando las tareas que tienen mayor impacto estratégico." },
+                    { id: 37, text: "Frecuentemente anticipo escenarios negativos antes de empezar algo nuevo.", inverse: true },
+                    { id: 38, text: "Veo los cambios inesperados como retos estimulantes en lugar de amenazas." },
+                    { id: 39, text: "Aseguro que se respeten los derechos de todos en las discusiones de grupo." },
+                    { id: 40, text: "Tengo una alta tolerancia a la frustración cuando los resultados se demoran." },
+                    { id: 41, text: "Evalúo mi propio rendimiento de forma crítica, basándome en datos objetivos." },
+                    { id: 42, text: "Rechazo tomar atajos que puedan comprometer la calidad o la ética del resultado final." },
+                    { id: 43, text: "Mantengo una actitud humilde ante el éxito y serena ante la adversidad." },
+                    { id: 44, text: "Me falta método para organizar los recursos y personas hacia una meta común.", inverse: true },
+                    { id: 45, text: "La transparencia es el eje central de todas mis interacciones profesionales." }
+                ],
+                skills: {
+                    "Autoconocimiento": [1, 10, 17, 19, 22],
+                    "Pensamiento positivo": [4, 13, 28, 34, 37],
+                    "Gestión emocional": [7, 26, 31, 40, 43],
+                    "Apoyo": [3, 14, 20, 24, 30],
+                    "Respeto": [6, 16, 27, 35, 39],
+                    "Comportamiento ético": [9, 12, 32, 42, 45],
+                    "Ser modelo": [2, 11, 18, 23, 25],
+                    "Perseverancia Resiliencia": [5, 15, 29, 33, 38],
+                    "Gestión del desempeño": [8, 21, 36, 41, 44]
+                },
+                dimensions: {
+                    "Dominio Personal": ["Autoconocimiento", "Pensamiento positivo", "Gestión emocional"],
+                    "Integridad": ["Apoyo", "Respeto", "Comportamiento ético"],
+                    "Generación de Resultados": ["Ser modelo", "Perseverancia Resiliencia", "Gestión del desempeño"]
+                }
+            },
+
+            startTest: function() {
+                const nameInput = document.getElementById('input-name');
+                if (!nameInput.value.trim()) {
+                    alert("Por favor, introduce tu nombre para continuar.");
+                    return;
+                }
+                this.userName = nameInput.value;
+                document.getElementById('view-welcome').classList.add('hidden');
+                document.getElementById('view-test').classList.remove('hidden');
+                this.renderQuestion();
+            },
+
+            renderQuestion: function() {
+                const q = this.config.questions[this.currentIndex];
+                const container = document.getElementById('question-card');
+                const progressText = document.getElementById('progress-text');
+                const progressBar = document.getElementById('progress-bar');
+                const catDisplay = document.getElementById('current-category');
+
+                // Identificar categoría
+                let category = "";
+                for (let cat in this.config.skills) {
+                    if (this.config.skills[cat].includes(q.id)) { category = cat; break; }
+                }
+
+                progressText.innerText = `Pregunta ${this.currentIndex + 1} de 45`;
+                catDisplay.innerText = category;
+                progressBar.style.width = `${((this.currentIndex + 1) / 45) * 100}%`;
+
+                const selectedVal = this.answers[q.id] || 0;
+
+                container.innerHTML = `
+                    <div class="mb-10">
+                        <span class="text-xs font-bold text-gray-300 bg-gray-50 px-4 py-1 rounded-full mb-6 inline-block uppercase">Ítem ${q.id}</span>
+                        <h2 class="text-2xl md:text-3xl font-bold text-[#004a99] leading-tight">${q.text}</h2>
+                    </div>
+                    <div class="flex flex-wrap justify-center items-center gap-4 md:gap-8 mt-6">
+                        ${[1, 2, 3, 4, 5].map(v => `
+                            <div class="flex flex-col items-center">
+                                <input type="radio" name="q${q.id}" id="opt${v}" value="${v}" 
+                                    class="scale-option" ${selectedVal == v ? 'checked' : ''} 
+                                    onchange="app.saveAnswer(${q.id}, ${v})">
+                                <label for="opt${v}" class="scale-label">${v}</label>
+                                <span class="mt-2 text-[10px] text-gray-400 font-bold uppercase tracking-tighter">
+                                    ${v==1?'Nunca':v==5?'Siempre':''}
+                                </span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                document.getElementById('btn-prev').style.visibility = this.currentIndex === 0 ? 'hidden' : 'visible';
+                document.getElementById('btn-next').innerText = this.currentIndex === 44 ? 'Ver Resultados' : 'Siguiente';
+            },
+
+            saveAnswer: function(id, val) {
+                this.answers[id] = val;
+                setTimeout(() => { if(this.currentIndex < 44) this.nextQuestion(); }, 300);
+            },
+
+            nextQuestion: function() {
+                if (!this.answers[this.config.questions[this.currentIndex].id]) {
+                    return;
+                }
+                if (this.currentIndex < 44) {
+                    this.currentIndex++;
+                    this.renderQuestion();
+                } else {
+                    this.calculate();
+                }
+            },
+
+            prevQuestion: function() {
+                if (this.currentIndex > 0) {
+                    this.currentIndex--;
+                    this.renderQuestion();
+                }
+            },
+
+            calculate: function() {
+                const finalScores = {};
+                
+                // Inversión de ítems negativos
+                this.config.questions.forEach(q => {
+                    let val = parseInt(this.answers[q.id]);
+                    if (q.inverse) val = 6 - val;
+                    finalScores[q.id] = val;
+                });
+
+                // Medias por Habilidad
+                const skillMeans = {};
+                for (let skill in this.config.skills) {
+                    const ids = this.config.skills[skill];
+                    const sum = ids.reduce((acc, id) => acc + finalScores[id], 0);
+                    skillMeans[skill] = (sum / 5).toFixed(2);
+                }
+
+                // Medias por Dimensión
+                const dimMeans = {};
+                for (let dim in this.config.dimensions) {
+                    const skills = this.config.dimensions[dim];
+                    const sum = skills.reduce((acc, s) => acc + parseFloat(skillMeans[s]), 0);
+                    dimMeans[dim] = (sum / 3).toFixed(2);
+                }
+
+                this.showResults(skillMeans, dimMeans);
+            },
+
+            showResults: function(skills, dims) {
+                document.getElementById('view-test').classList.add('hidden');
+                document.getElementById('view-results').classList.remove('hidden');
+                document.getElementById('result-user-name').innerText = this.userName;
+
+                const statsBox = document.getElementById('dimension-stats');
+                statsBox.innerHTML = '';
+
+                const colorMap = {
+                    "Dominio Personal": "bg-[#004a99]", // Azul
+                    "Integridad": "bg-[#fdb813]",       // Amarillo
+                    "Generación de Resultados": "bg-[#c00d31]" // Granate
+                };
+
+                for (let d in dims) {
+                    const pct = (dims[d] / 5) * 100;
+                    statsBox.innerHTML += `
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-end">
+                                <span class="font-bold text-gray-600">${d}</span>
+                                <span class="text-xl font-black text-[#004a99]">${dims[d]} <span class="text-xs text-gray-400">/ 5</span></span>
+                            </div>
+                            <div class="h-3 w-full bg-gray-100 rounded-full overflow-hidden">
+                                <div class="${colorMap[d]} h-full transition-all duration-1000" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                this.drawChart(skills);
+                this.generateInterpretation(skills, dims);
+            },
+
+            drawChart: function(skills) {
+                const canvas = document.getElementById('radarChart');
+                const ctx = canvas.getContext('2d');
+                const labels = Object.keys(skills);
+                const values = Object.values(skills).map(v => parseFloat(v));
+                
+                const cx = canvas.width / 2;
+                const cy = canvas.height / 2;
+                const r = 160;
+                const sides = labels.length;
+                const angle = (Math.PI * 2) / sides;
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // Dibujar telaraña
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 1;
+                for (let i = 1; i <= 5; i++) {
+                    ctx.beginPath();
+                    for (let j = 0; j <= sides; j++) {
+                        const curR = (r / 5) * i;
+                        const x = cx + curR * Math.cos(j * angle - Math.PI / 2);
+                        const y = cy + curR * Math.sin(j * angle - Math.PI / 2);
+                        if (j === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                }
+
+                // Ejes y etiquetas
+                ctx.font = 'bold 10px Inter';
+                ctx.fillStyle = '#94a3b8';
+                labels.forEach((label, i) => {
+                    const x = cx + (r + 30) * Math.cos(i * angle - Math.PI / 2);
+                    const y = cy + (r + 20) * Math.sin(i * angle - Math.PI / 2);
+                    ctx.textAlign = 'center';
+                    
+                    const words = label.split(' ');
+                    if(words.length > 1) {
+                        ctx.fillText(words[0], x, y - 5);
+                        ctx.fillText(words.slice(1).join(' '), x, y + 5);
+                    } else {
+                        ctx.fillText(label, x, y);
+                    }
+                });
+
+                // Área de resultados
+                ctx.beginPath();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#004a99';
+                ctx.fillStyle = 'rgba(0, 74, 153, 0.15)';
+                values.forEach((v, i) => {
+                    const curR = (r / 5) * v;
+                    const x = cx + curR * Math.cos(i * angle - Math.PI / 2);
+                    const y = cy + curR * Math.sin(i * angle - Math.PI / 2);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            },
+
+            generateInterpretation: function(skills, dims) {
+                const box = document.getElementById('feedback-text');
+                const sortedSkills = Object.entries(skills).sort((a, b) => b[1] - a[1]);
+                const top = sortedSkills[0];
+                const bottom = sortedSkills[sortedSkills.length - 1];
+                const sortedDims = Object.entries(dims).sort((a, b) => b[1] - a[1]);
+
+                let report = `INFORME DE EVALUACIÓN DE LIDERAZGO\n`;
+                report += `Escuela de Felicidad | Conectando Talento\n\n`;
+                report += `Participante: ${this.userName}\n`;
+                report += `Fecha: ${new Date().toLocaleDateString()}\n\n`;
+                
+                report += `RESUMEN ESTRATÉGICO\n\n`;
+                report += `Tras analizar los 45 ítems de evaluación, tu perfil muestra un liderazgo balanceado con un énfasis principal en la dimensión de ${sortedDims[0][0]} (${sortedDims[0][1]}/5). Esto indica que tus decisiones y acciones están fuertemente guiadas por esta faceta.\n\n`;
+
+                report += `TUS FORTALEZAS CLAVE\n\n`;
+                report += `Destacas especialmente en ${top[0]} con una puntuación de ${top[1]}/5. Esta habilidad representa tu zona de mayor influencia. Utilizar esta fortaleza como palanca te permite inspirar confianza y traccionar proyectos con naturalidad y eficiencia.\n\n`;
+
+                report += `OPORTUNIDADES DE DESARROLLO\n\n`;
+                report += `El área que presenta una mayor oportunidad de crecimiento es ${bottom[0]} (${bottom[1]}/5). Trabajar conscientemente en este aspecto te permitirá equilibrar tu liderazgo triaxial, mejorando no solo tus resultados profesionales sino también tu bienestar personal y el de tu equipo.\n\n`;
+
+                report += `REFLEXIÓN FINAL\n\n`;
+                report += `El liderazgo consciente en la Escuela de Felicidad se basa en el equilibrio. Este informe es una fotografía de tu momento actual y una invitación a seguir evolucionando hacia un liderazgo más humano, ético y productivo.`;
+
+                box.innerText = report;
+            },
+
+            copyToClipboard: function() {
+                const text = document.getElementById('feedback-text').innerText;
+                const el = document.createElement('textarea');
+                el.value = text;
+                document.body.appendChild(el);
+                el.select();
+                try {
+                    document.execCommand('copy');
+                    alert("¡Informe copiado al portapapeles!");
+                } catch(e) {
+                    alert("Por favor, selecciona y copia el texto manualmente.");
+                }
+                document.body.removeChild(el);
+            }
+        };
+
+        window.onbeforeunload = function() {
+            if (app.currentIndex > 0 && app.currentIndex < 44) {
+                return "¿Deseas salir? El progreso del test se perderá.";
+            }
+        };
+    </script>
+</body>
+</html>
